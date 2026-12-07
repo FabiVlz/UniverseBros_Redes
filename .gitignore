@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.pyo
+.vscode/
+.DS_Store
+Thumbs.db
+puntajes_servidor.json
+Estadisticas.txt
+*.zip
