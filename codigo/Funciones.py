@@ -114,7 +114,6 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
     ]
 
     tiempo_inicial = pygame.time.get_ticks()
-    Limite_tiempo = 999
 
     # Enemigos
     Posicionxy_Hitbox_H = pygame.Rect(4500, 520, 48, 80)
@@ -152,7 +151,7 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
 
     pantalla = pygame.display.set_mode((1000, 800))
     pygame.display.set_caption(f"Universe Bros Online — {Nombre} ({PersonajeNombre})")
-    Jugador = pygame.Rect(200, 515, 48, 80)
+    Jugador = pygame.Rect(200, 515, 48, 80)  # <-- Cambia 200 si quieres aparecer más atrás (ej. -500)
     reloj = pygame.time.Clock()
 
     fondo = pygame.transform.scale(pygame.image.load("mapa de fondo.png"), (2000, 800))
@@ -218,10 +217,6 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
     Mapa_Inicio = -1000
     Mapa_Fin = 9000
 
-    Vida = 1
-    ImgCorazon = pygame.transform.scale(pygame.image.load("Corazon lleno.png"), (200, 96))
-    ImgCorazonVacio = pygame.transform.scale(pygame.image.load("Corazon Vasio.png"), (200, 96))
-
     mostrar_hitbox = False
     font = pygame.font.SysFont(None, 42)
     font_tag = pygame.font.SysFont(None, 24)
@@ -261,16 +256,14 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
             if Jugador.right > Mapa_Fin:
                 Jugador.right = Mapa_Fin
 
-            tiempo_ms = pygame.time.get_ticks() - tiempo_inicial
-            tiempo_seg = tiempo_ms // 1000
-            tiempo_restante = max(0, Limite_tiempo - tiempo_seg)
+            tiempo_seg = (pygame.time.get_ticks() - tiempo_inicial) // 1000
             puntos_actual = max(0, int((Jugador.x / 10) - tiempo_seg))
 
             if Jugador.right >= Mapa_Fin:
                 with open("Estadisticas.txt", "a") as f:
                     Fecha = datetime.now().strftime("%d-%m-%Y")
                     f.write(f"{Nombre};{puntos_actual};{Fecha}\n")
-                red.enviar_evento_tcp("meta", nombre=Nombre, personaje=PersonajeNombre, vida=Vida, puntos=puntos_actual, x=Jugador.x, y=Jugador.y)
+                red.enviar_evento_tcp("meta", nombre=Nombre, personaje=PersonajeNombre, vida=1, puntos=puntos_actual, x=Jugador.x, y=Jugador.y)
                 red.subir_puntaje_http(Nombre, PersonajeNombre, puntos_actual)
                 Jugando = False
 
@@ -368,21 +361,14 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
                 ] + Plataformas[1:]:
                     dibujar_hitbox(pantalla, rect_obj, PosicionXCamara, (255, 0, 0))
 
-            if Vida == 1:
-                pantalla.blit(ImgCorazon, (-65, -10))
-            else:
-                pantalla.blit(ImgCorazonVacio, (-65, -10))
-
-            # HUD: Tiempo, Puntos y Estado de Red
+            # HUD: Puntos y Estado de Red
             estado_red_txt = f"ONLINE ({len(otros) + 1} jug.)" if red.conectado else "OFFLINE"
             color_red = (74, 222, 128) if red.conectado else (248, 113, 113)
             txt_red = font_tag.render(f"RED: {estado_red_txt} | SRV: {ip_servidor}", True, color_red)
-            txt_tiempo = font.render(f"Tiempo: {tiempo_restante}", True, (255, 255, 255))
             txt_puntos = font.render(f"Puntos: {puntos_actual}", True, (255, 255, 255))
 
-            pantalla.blit(txt_red, (15, 75))
-            pantalla.blit(txt_tiempo, (780, 10))
-            pantalla.blit(txt_puntos, (780, 50))
+            pantalla.blit(txt_red, (15, 15))
+            pantalla.blit(txt_puntos, (780, 15))
 
             # Colisiones con enemigos (regresa al inicio sin cerrar el juego)
             enemigos = [
@@ -392,12 +378,11 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
                 Posicionxy_Hitbox_M, Posicionxy_Hitbox_T
             ]
             if any(Jugador.colliderect(e) for e in enemigos):
-                Jugador.x = 200
+                Jugador.x = 200  # <-- Cambia 200 si quieres revivir más atrás (ej. -500)
                 Jugador.y = 515
                 VelEny = 0
                 EnElSuelo = True
-                Vida = 1
-                red.enviar_evento_tcp("respawn", nombre=Nombre, personaje=PersonajeNombre, vida=Vida, puntos=puntos_actual, x=Jugador.x, y=Jugador.y)
+                red.enviar_evento_tcp("respawn", nombre=Nombre, personaje=PersonajeNombre, vida=1, puntos=puntos_actual, x=Jugador.x, y=Jugador.y)
 
             # Movimiento de enemigos
             Posicionxy_Hitbox_H.x += Velocidad_Enemigo_H
