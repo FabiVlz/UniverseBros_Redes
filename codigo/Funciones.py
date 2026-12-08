@@ -114,7 +114,7 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
     ]
 
     tiempo_inicial = pygame.time.get_ticks()
-    Limite_tiempo = 100
+    Limite_tiempo = 999
 
     # Enemigos
     Posicionxy_Hitbox_H = pygame.Rect(4500, 520, 48, 80)
@@ -263,7 +263,7 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
 
             tiempo_ms = pygame.time.get_ticks() - tiempo_inicial
             tiempo_seg = tiempo_ms // 1000
-            tiempo_restante = Limite_tiempo - tiempo_seg
+            tiempo_restante = max(0, Limite_tiempo - tiempo_seg)
             puntos_actual = max(0, int((Jugador.x / 10) - tiempo_seg))
 
             if Jugador.right >= Mapa_Fin:
@@ -317,14 +317,6 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
 
             # Enviar posición continua por UDP al servidor
             red.enviar_posicion_udp(Jugador.x, Jugador.y, direccion_str, EnElSuelo)
-
-            if tiempo_seg >= Limite_tiempo:
-                with open("Estadisticas.txt", "a") as f:
-                    Fecha = datetime.now().strftime("%d-%m-%Y")
-                    f.write(f"{Nombre};{puntos_actual};{Fecha}\n")
-                red.enviar_evento_tcp("game_over", nombre=Nombre, personaje=PersonajeNombre, vida=Vida, puntos=puntos_actual, x=Jugador.x, y=Jugador.y)
-                red.subir_puntaje_http(Nombre, PersonajeNombre, puntos_actual)
-                Jugando = False
 
             # Mostrar fondos
             pantalla.fill((0, 0, 0))
@@ -392,7 +384,7 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
             pantalla.blit(txt_tiempo, (780, 10))
             pantalla.blit(txt_puntos, (780, 50))
 
-            # Colisiones con enemigos
+            # Colisiones con enemigos (regresa al inicio sin cerrar el juego)
             enemigos = [
                 Posicionxy_Hitbox_H, Posicionxy_Hitbox_TRL, Posicionxy_Hitbox_D,
                 Posicionxy_Hitbox_CJ, Posicionxy_Hitbox_N, Posicionxy_Hitbox_7,
@@ -400,15 +392,12 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
                 Posicionxy_Hitbox_M, Posicionxy_Hitbox_T
             ]
             if any(Jugador.colliderect(e) for e in enemigos):
-                Vida -= 1
-
-            if Vida <= 0:
-                with open("Estadisticas.txt", "a") as f:
-                    Fecha = datetime.now().strftime("%d-%m-%Y")
-                    f.write(f"{Nombre};{puntos_actual};{Fecha}\n")
-                red.enviar_evento_tcp("game_over", nombre=Nombre, personaje=PersonajeNombre, vida=0, puntos=puntos_actual, x=Jugador.x, y=Jugador.y)
-                red.subir_puntaje_http(Nombre, PersonajeNombre, puntos_actual)
-                Jugando = False
+                Jugador.x = 200
+                Jugador.y = 515
+                VelEny = 0
+                EnElSuelo = True
+                Vida = 1
+                red.enviar_evento_tcp("respawn", nombre=Nombre, personaje=PersonajeNombre, vida=Vida, puntos=puntos_actual, x=Jugador.x, y=Jugador.y)
 
             # Movimiento de enemigos
             Posicionxy_Hitbox_H.x += Velocidad_Enemigo_H
