@@ -29,6 +29,7 @@ class ClienteRed:
             self.sock_tcp.settimeout(None)
 
             self.sock_udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.sock_udp.bind(("0.0.0.0", 0))
             self.conectado = True
 
             # Esperar mensaje de bienvenida por TCP para obtener nuestro ID
@@ -68,7 +69,10 @@ class ClienteRed:
                     linea, buffer = buffer.split("\n", 1)
                     if not linea.strip():
                         continue
-                    msg = json.loads(linea)
+                    try:
+                        msg = json.loads(linea)
+                    except json.JSONDecodeError:
+                        continue
                     if msg.get("tipo") == "ack":
                         with self.lock:
                             self.jugadores = msg.get("jugadores", {})
@@ -78,8 +82,8 @@ class ClienteRed:
             self.conectado = False
 
     def _escuchar_udp(self):
-        try:
-            while self.conectado:
+        while self.conectado:
+            try:
                 data, _ = self.sock_udp.recvfrom(4096)
                 msg = json.loads(data.decode("utf-8", errors="ignore"))
                 if msg.get("tipo") == "posiciones":
@@ -89,8 +93,8 @@ class ClienteRed:
                         self.ultimo_seq_servidor = seq
                         with self.lock:
                             self.jugadores = msg.get("jugadores", {})
-        except Exception:
-            pass
+            except Exception:
+                continue
 
     def enviar_posicion_udp(self, x, y, direccion, en_suelo):
         if not self.conectado or not self.sock_udp or not self.mi_id:
@@ -143,7 +147,7 @@ class ClienteRed:
         with self.lock:
             return {
                 pid: info for pid, info in self.jugadores.items()
-                if pid != self.mi_id
+                if str(pid) != str(self.mi_id)
             }
 
     def cerrar(self):
