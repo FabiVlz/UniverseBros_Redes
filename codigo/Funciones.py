@@ -151,7 +151,7 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
 
     pantalla = pygame.display.set_mode((1000, 800))
     pygame.display.set_caption(f"Universe Bros Online — {Nombre} ({PersonajeNombre})")
-    Jugador = pygame.Rect(200, 515, 48, 80)  # <-- Cambia 200 si quieres aparecer más atrás (ej. -500)
+    Jugador = pygame.Rect(-500, 515, 48, 80)
     reloj = pygame.time.Clock()
 
     fondo = pygame.transform.scale(pygame.image.load("mapa de fondo.png"), (2000, 800))
@@ -378,7 +378,7 @@ def Juego(ImgQuietoD, ImgQuietoI, ImgCaminandoD, ImgCaminandoI, ImgQuietoF, ImgS
                 Posicionxy_Hitbox_M, Posicionxy_Hitbox_T
             ]
             if any(Jugador.colliderect(e) for e in enemigos):
-                Jugador.x = 200  # <-- Cambia 200 si quieres revivir más atrás (ej. -500)
+                Jugador.x = -500
                 Jugador.y = 515
                 VelEny = 0
                 EnElSuelo = True
