@@ -9,7 +9,8 @@ HOST = "0.0.0.0"
 PUERTO_TCP = 5555
 PUERTO_UDP = 5556
 PUERTO_HTTP = 8080
-ARCHIVO_PUNTAJES = "puntajes_servidor.json"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ARCHIVO_PUNTAJES = os.path.join(BASE_DIR, "puntajes_servidor.json")
 
 lock = threading.Lock()
 jugadores = {}
