@@ -7,10 +7,10 @@ Proyecto de redes y programación en Python que implementa un juego multijugador
 El servidor escucha en `0.0.0.0` (todas las interfaces de red disponibles: Wi-Fi, Ethernet o hotspot de datos móviles) y levanta tres servicios concurrentes mediante hilos (`threading`):
 
 | Protocolo | Puerto | Función |
-| :--- | :---: | :--- |
-| **TCP** | `5555` | Handshake inicial, asignación de ID (`bienvenida`), eventos críticos (`registro`, `meta`, `vida`, `puntos`) y confirmaciones (`ack`) con mensajes JSON delimitados por `\n`. |
-| **UDP** | `5556` | Movimiento en tiempo real (`x`, `y`, `direccion`, `en_suelo`). Usa números de secuencia (`seq`) para descartar paquetes viejos/desordenados y estimar pérdida de paquetes. |
-| **HTTP** | `8080` | Monitor Web en vivo (`/monitor`) y API REST (`/api/estado`, `/api/puntajes`) para consultar métricas y guardar puntajes de forma persistente en `puntajes_servidor.json`. |
+|           |        |         |
+| **TCP**   | `5555` | Handshake inicial, asignación de ID (`bienvenida`), eventos críticos (`registro`, `meta`, `vida`, `puntos`) y confirmaciones (`ack`) con mensajes JSON delimitados por `\n`.|
+| **UDP**   | `5556` | Movimiento en tiempo real (`x`, `y`, `direccion`, `en_suelo`). Usa números de secuencia (`seq`) para descartar paquetes viejos/desordenados y estimar pérdida de paquetes. |
+| **HTTP**  | `8080` | Monitor Web en vivo (`/monitor`) y API REST (`/api/estado`, `/api/puntajes`) para consultar métricas y guardar puntajes de forma persistente en `puntajes_servidor.json`. |
 
 ## Estructura del Proyecto
 
@@ -87,6 +87,14 @@ netsh advfirewall firewall add rule name="UniverseBros TCP 5555" dir=in action=a
 netsh advfirewall firewall add rule name="UniverseBros UDP 5556" dir=in action=allow protocol=UDP localport=5556
 netsh advfirewall firewall add rule name="UniverseBros HTTP 8080" dir=in action=allow protocol=TCP localport=8080
 ```
+- **Cisco Packet Tracer:** Topología con 1 router Cisco 1941 (`Router0`), 2 switches 2960-24TT (`Switch0` y `Switch1`), 1 servidor y 4 PCs divididos en dos subredes IPv4:
+  - `192.168.10.0/24` (`Switch0`) — `Servidor_Juego` y `Monitor_Web`.
+  - `192.168.20.0/24` (`Switch1`) — `Jugador_1`, `Jugador_2` y `Jugador_3`.
+- **Pruebas en equipos reales (Windows):**
+  - Conectividad validada con `ping <IP_SERVIDOR>` (`0%` de pérdida, `TTL=127`).
+  - Puertos en escucha verificados con `netstat -ano | findstr "5555 5556 8080"`.
+  - Reglas de entrada validadas en el Firewall de Windows Defender.
+  - Partidas multijugador probadas entre dos PC en Wi-Fi residencial (`192.168.100.12`) y hotspot de datos móviles.
 
 ## Integrantes
 
